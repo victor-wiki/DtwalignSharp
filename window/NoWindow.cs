@@ -7,7 +7,7 @@ namespace DtwalignSharp.window
         public string label { get; set; } = "no window";
 
         public NDArray matrix { get; set; }
-        public NDArray list { get; set; }
+        public override NDArray list { get; set; }
 
         public NoWindow(int len_x, int len_y)
         {

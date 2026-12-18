@@ -11,7 +11,7 @@ namespace DtwalignSharp.pattern
     {
         public int num_pattern { get; set; }
         public int max_pattern_len { get; set; }
-        public string normalize_guide { get; set; }
+        public virtual string normalize_guide => "none";
         public bool is_normalizable => this.normalize_guide != "none";
         public NDArray array { get; set; }
 
@@ -43,7 +43,7 @@ namespace DtwalignSharp.pattern
 
                 foreach(var sidx in RangeHelper.GetRange(pattern_len))
                 {
-                    array[pidx, sidx, "0:2"] = this.pattern_info[pidx]["indices"][sidx];
+                    array[pidx, sidx, "0:2"] = (TupleHelper.GetTupleItems(this.pattern_info[pidx]["indices"][sidx]) as List<object>).Select(item=> (int)item).ToArray();
 
                     if(sidx == 0)
                     {

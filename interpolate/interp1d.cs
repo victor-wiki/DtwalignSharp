@@ -1,13 +1,8 @@
 ﻿using NumSharp;
 using SharpUtility.Extension;
 using SharpUtility.Helper;
-using System;
-using System.Collections.Generic;
 using System.Data;
-using System.Reflection;
 using System.Runtime.CompilerServices;
-using System.Text;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 using ValueError = PyException.common.ValueError;
 
 namespace DtwalignSharp.interpolate
@@ -34,9 +29,9 @@ namespace DtwalignSharp.interpolate
             set
             {
                 // extrapolation only works for nearest neighbor and linear methods
-                var fill_value = value;
+                var _fill_value = value;
 
-                if (_do_extrapolate(fill_value))
+                if (_do_extrapolate(_fill_value))
                 {
                     this._check_and_update_bounds_error_for_extrapolation();
                     this._extrapolate = true;
@@ -54,9 +49,9 @@ namespace DtwalignSharp.interpolate
 
                     // it's either a pair (_below_range, _above_range) or a single value
                     // for both above and below range
-                    if (ObjectHelper.IsTuple(fill_value) && (fill_value as ITuple).Length ==2)
+                    if (ObjectHelper.IsTuple(_fill_value) && (_fill_value as ITuple).Length ==2)
                     {
-                        below_above = [ np.asarray(fill_value.Item1), np.asarray(fill_value.Item2) ];
+                        below_above = [ np.asarray(_fill_value.Item1), np.asarray(_fill_value.Item2) ];
                         string[] names = ["fill_value (below)", "fill_value (above)"];
 
                         foreach(var ii in RangeHelper.GetRange(2))
@@ -66,8 +61,9 @@ namespace DtwalignSharp.interpolate
                     }
                     else
                     {
-                        fill_value = np.asarray(fill_value);
-                        below_above = Enumerable.Repeat(_check_broadcast_up_to(fill_value, broadcast_shape, "fill_value"),  2);
+                        _fill_value = np.asarray(_fill_value);
+                        var upto = _check_broadcast_up_to(_fill_value, broadcast_shape, "fill_value");
+                        below_above = RangeHelper.GetRange(2).Select(item=>upto as NDArray).ToArray();
                     }
 
                     this._fill_value_below = below_above[0];
@@ -82,7 +78,7 @@ namespace DtwalignSharp.interpolate
                 }
 
                 // backwards compat: fill_value was a public attr; make it writeable
-                this._fill_value_orig = fill_value;
+                this._fill_value_orig = _fill_value;
             }
         }
 
@@ -98,21 +94,26 @@ namespace DtwalignSharp.interpolate
 
             if(shape_to.Length >= shape_from.Length)
             {
-                foreach(var (t, f) in shape_to.Zip(Enumerable.Reverse(shape_from)))
+                bool breaked = false;
+
+                foreach(var (t, f) in Enumerable.Reverse(shape_to).Zip(Enumerable.Reverse(shape_from)))
                 {
                     if(f != 1 && f != t)
                     {
+                        breaked = true;
                         break;
                     }
-                    else // all checks pass, do the upcasting that we need later
-                    {
-                        if(arr_from.size != 1 && !arr_from.shape.SequenceEqual(shape_to))
-                        {
-                            arr_from = np.ones(shape_to, arr_from.dtype) * arr_from;
-                        }
+                    
+                }
 
-                        return arr_from.ravel();
+                if(!breaked) // all checks pass, do the upcasting that we need later
+                {
+                    if (arr_from.size != 1 && !arr_from.shape.SequenceEqual(shape_to))
+                    {
+                        arr_from = np.ones(shape_to, arr_from.dtype) * arr_from;
                     }
+
+                    return arr_from.ravel();
                 }
             }
 
@@ -179,6 +180,8 @@ namespace DtwalignSharp.interpolate
                 throw new ValueError("the y array must have at least one dimension.");
             }
 
+            this.axis = axis % y.ndim;
+
             // Interpolation goes internally along the first axis
             this.y = y;
             this._y = this._reshape_yi(this.y);
@@ -198,9 +201,9 @@ namespace DtwalignSharp.interpolate
                 minval = 1;
 
                 // Check if we can delegate to numpy.interp (2x-10x faster).
-                var np_dtypes = new[] { np.float64, np.int32 };
+                var np_dtypes = new string[] { np.float64.name, np.int32.name, np.int64.name };
 
-                var cond = np_dtypes.Contains(this.x.dtype) && np_dtypes.Contains(this.y.dtype);
+                var cond = np_dtypes.Contains(this.x.dtype.name) && np_dtypes.Contains(this.y.dtype.name);
                 cond = cond && this.y.ndim == 1;
                 cond = cond && !_do_extrapolate(fill_value);
 

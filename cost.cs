@@ -40,7 +40,7 @@ namespace DtwalignSharp
                 var i = w_list[cell_idx, 0];
                 var j = w_list[cell_idx, 1];
 
-                if (i.item<long>() == 0l && i.item<long>() == 0l)
+                if (i.item<long>() == 0l && j.item<long>() == 0l)
                 {
                     D[i, j] = X[0, 0];
 
@@ -57,7 +57,7 @@ namespace DtwalignSharp
                     foreach (var sidx in RangeHelper.GetRange(1, (int)max_pattern_len))
                     {
                         // calculate step cost of pair-wise cost matrix
-                        pattern_index = p_ar[pidx, sidx, 0..2];
+                        pattern_index = p_ar[pidx, sidx, "0:2"];
                         ii = (int)(i + pattern_index[0]);
                         jj = (int)(j + pattern_index[1]);
 
@@ -73,7 +73,7 @@ namespace DtwalignSharp
                         }
                     }
 
-                    pattern_index = p_ar[pidx, 0, 0..2];
+                    pattern_index = p_ar[pidx, 0, "0:2"];
 
                     ii = (int)(i + pattern_index[0]);
                     jj = (int)(j + pattern_index[1]);

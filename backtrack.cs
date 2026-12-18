@@ -16,7 +16,7 @@ namespace DtwalignSharp
 
             i -= 1;
 
-            if(last_idx == -1)
+            if (last_idx == -1)
             {
                 j -= 1;
             }
@@ -31,28 +31,28 @@ namespace DtwalignSharp
             // cache to memorize D
             var D_cache = np.ones(num_pattern, dtype: np.float64) * np.inf;
 
-            while(true)
+            while (true)
             {
-                if(i == 0 && j == 0)
+                if (i == 0 && j == 0)
                 {
                     break;
                 }
 
-                foreach(var pidx in RangeHelper.GetRange((int)num_pattern))
+                foreach (var pidx in RangeHelper.GetRange((int)num_pattern))
                 {
                     // get D value corresponds to end of pattern node
-                    var pattern_index = p_ar[pidx, 0, 0..2];
+                    var pattern_index = p_ar[pidx, 0, "0:2"];
                     var ii = (int)(i + pattern_index[0]);
                     var jj = (int)(j + pattern_index[1]);
 
-                    if(ii < 0 || jj< 0)
+                    if (ii < 0 || jj < 0)
                     {
                         D_cache[pidx] = np.inf;
                     }
                     else
                     {
                         D_cache[pidx] = D[ii, jj];
-                    }                   
+                    }
                 }
 
                 if ((D_cache == np.inf).all().item<bool>())
@@ -88,15 +88,15 @@ namespace DtwalignSharp
             // initialize local path
             var local_path = np.ones((step_selector.size, 2), dtype: np.int64) * -1;
 
-            foreach(var sidx in step_selector)
+            foreach (var sidx in step_selector)
             {
                 // memorize where passed
-                var pattern_index = p_ar[sidx, 0..2];
+                var pattern_index = p_ar[sidx, "0:2"];
 
                 var ii = (int)(i + pattern_index[0]);
                 var jj = (int)(j + pattern_index[1]);
 
-                local_path[$"{sidx},:"] =new[] { ii, jj };
+                local_path[$"{sidx},:"] = new[] { ii, jj };
             }
 
             return local_path["::- 1"];

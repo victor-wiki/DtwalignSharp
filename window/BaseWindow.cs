@@ -1,5 +1,4 @@
 ﻿using NumSharp;
-
 namespace DtwalignSharp.window
 {
     /// <summary>
@@ -7,6 +6,6 @@ namespace DtwalignSharp.window
     /// </summary>
     public class BaseWindow
     {
-        public NDArray list { get; set; }
+        public virtual NDArray list { get; set; }
     }
 }
